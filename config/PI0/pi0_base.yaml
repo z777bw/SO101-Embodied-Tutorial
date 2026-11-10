@@ -1,0 +1,64 @@
+# π0 预置配置：`lerobot/pi0_base`（gemma_2b + gemma_300m，224×224，3 相机）
+#
+# 与 hub 权重的 config.json 逐字段对齐，可直接 load 那份权重（weights/pi0_base，
+# 需要 14GB fp32 / 7GB bf16；本机内存不足，只能靠 test_parity 的结构校验 + 抽查）。
+#
+# 用法：
+#   from policy.PI0 import PI0Config, PI0Policy
+#   cfg = PI0Config.from_yaml("config/PI0/pi0_base.yaml")
+#   policy = PI0Policy(cfg)          # 随机初始化（约 3.5B 参数）
+
+name: pi0_base
+fps: 30                 # 元信息；π0 本身与 fps 无关，动作块按 chunk_size 定
+robot_type: generic     # 元信息
+notes: |
+  state/action 都会被零填充到 32 维（max_state_dim / max_action_dim），
+  所以 6 维的 SO-101 也能直接喂进来。相机数量固定为 3（base + 左右腕），
+  少相机时用 empty_cameras 占位或给全 -1 图像 + 0 mask。
+  推理：chunk_size=50、采样 10 步 Euler；训练：Beta(1.5,1.0) 采样时间步。
+
+policy:
+  paligemma_variant: gemma_2b
+  action_expert_variant: gemma_300m
+  dtype: float32
+
+  n_obs_steps: 1
+  chunk_size: 50
+  n_action_steps: 50
+  max_state_dim: 32
+  max_action_dim: 32
+
+  num_inference_steps: 10
+  time_sampling_beta_alpha: 1.5
+  time_sampling_beta_beta: 1.0
+  time_sampling_scale: 0.999
+  time_sampling_offset: 0.001
+  min_period: 0.004
+  max_period: 4.0
+
+  image_resolution: [224, 224]
+  empty_cameras: 0
+  tokenizer_max_length: 48
+
+  gradient_checkpointing: false
+  freeze_vision_encoder: false
+  train_expert_only: false
+
+  device: cuda
+  input_features:
+    observation.images.base_0_rgb:
+      type: VISUAL
+      shape: [3, 224, 224]
+    observation.images.left_wrist_0_rgb:
+      type: VISUAL
+      shape: [3, 224, 224]
+    observation.images.right_wrist_0_rgb:
+      type: VISUAL
+      shape: [3, 224, 224]
+    observation.state:
+      type: STATE
+      shape: [32]
+  output_features:
+    action:
+      type: ACTION
+      shape: [32]
