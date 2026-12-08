@@ -1,0 +1,10 @@
+{
+  "repo": "nvidia/DreamDojo",
+  "revision": "89d029e10816d2995d700cb8ba06f171e0504203",
+  "files": [
+    "2B_GR1_post-train/iter_000050000/model/.metadata"
+  ],
+  "source": "https://github.com/NVIDIA/DreamDojo",
+  "commit": "02f119b759d5c7f84a399fdeea3c6e82e7ed6cff",
+  "spot": "action_embedder_B_D.fc2.bias"
+}

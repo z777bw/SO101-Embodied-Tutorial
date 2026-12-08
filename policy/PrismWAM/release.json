@@ -1,0 +1,14 @@
+{
+  "source": "https://github.com/THUSI-Lab/PrismWAM",
+  "commit": "e391e0dcc71d97e891ca451edd7d78a0fd58be1a",
+  "repo": "THUSI-Lab/PrismWAM",
+  "revision": "da65309b70cafa1149840bea0030a574dbf5265f",
+  "files": [
+    "libero/policy.pt"
+  ],
+  "groups": {
+    "mot": "mot",
+    "proprio_encoder": "proprio_encoder"
+  },
+  "spot": "mot.mixtures.action.action_encoder.bias"
+}

@@ -1,0 +1,1 @@
+from .fastwam import FastWAM

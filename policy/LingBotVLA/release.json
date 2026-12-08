@@ -1,0 +1,10 @@
+{
+  "repo": "robbyant/lingbot-vla-4b",
+  "revision": "87712223fb463f0f6a6565f8feba64c35418e393",
+  "files": [
+    "model.safetensors"
+  ],
+  "source": "https://github.com/Robbyant/lingbot-vla",
+  "commit": "4eb34b7693a0565c67433f8fac9c59a2e67eb60b",
+  "spot": "model.action_out_proj.bias"
+}

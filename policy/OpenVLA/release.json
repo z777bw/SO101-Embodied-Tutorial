@@ -1,0 +1,12 @@
+{
+  "repo": "openvla/openvla-7b",
+  "revision": "47a0ec7fc4ec123775a391911046cf33cf9ed83f",
+  "files": [
+    "model-00001-of-00003.safetensors",
+    "model-00002-of-00003.safetensors",
+    "model-00003-of-00003.safetensors"
+  ],
+  "source": "https://github.com/openvla/openvla",
+  "commit": "c8f03f48af692657d3060c19588038c7220e9af9",
+  "spot": "projector.fc3.bias"
+}

@@ -1,0 +1,11 @@
+{
+  "source": "https://github.com/XiaomiRobotics/Xiaomi-Robotics-0",
+  "commit": "7c316604d43357d10b06d11fae4c39290c447da5",
+  "repo": "XiaomiRobotics/Xiaomi-Robotics-0-LIBERO",
+  "revision": "fc04bbdcc53e498695cfad95d1199091396ef55b",
+  "files": [
+    "model-00001-of-00002.safetensors",
+    "model-00002-of-00002.safetensors"
+  ],
+  "spot": "dit.layers.0.attn.qkv_proj.bias"
+}

@@ -1,0 +1,182 @@
+from dataclasses import dataclass, field
+from typing import Tuple
+
+from hydra.utils import instantiate
+import numpy as np
+import torch
+import torch.distributed as dist
+from torch.distributed.device_mesh import DeviceMesh
+
+from transformers import PretrainedConfig, PreTrainedModel
+from transformers.feature_extraction_utils import BatchFeature
+import tree
+
+BACKBONE_FEATURE_KEY = "backbone_features"
+ACTION_KEY = "action_pred"
+LOSS_KEY = "loss"
+ERROR_MSG = "Error: unexpected input/output"
+N_COLOR_CHANNELS = 3
+
+
+@dataclass
+class VLAConfig(PretrainedConfig):
+    model_type = "vla"
+    backbone_cfg: PretrainedConfig = field(
+        default=None, metadata={"help": "Backbone configuration."}
+    )
+
+    action_head_cfg: PretrainedConfig = field(
+        default=None, metadata={"help": "Action head configuration."}
+    )
+
+    action_horizon: int = field(default=None, metadata={"help": "Action horizon."})
+
+    action_dim: int = field(default=None, metadata={"help": "Action dimension."})
+    compute_dtype: str = field(default="float32", metadata={"help": "Compute dtype."})
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        for key, value in kwargs.items():
+            setattr(self, key, value)
+
+
+class VLA(PreTrainedModel):
+    supports_gradient_checkpointing = True
+    config_class = VLAConfig
+    """
+    we expect the backbone output to have a key 'backbone_features' with shape (batch_size, n, hidden_size)
+    here n is variable and can be e.g. time, 1 or user specified
+    we expect the action head output to have a key 'action_pred' with shape (batch_size, time, action_dim) during inference time
+    we expect these to have type BatchFeature, and they can of course have many other user specified keys too
+    see discussion at https://nvidia.slack.com/archives/C07T1V7L886/p1732550624654139
+    """
+
+    def __init__(
+        self,
+        config: VLAConfig,
+    ):
+        assert isinstance(config.backbone_cfg, dict)
+        assert isinstance(config.action_head_cfg, dict)
+        super().__init__(config)
+        self.backbone = instantiate(config.backbone_cfg)
+        self.action_head = instantiate(config.action_head_cfg)
+        self.action_horizon = config.action_horizon
+        self.action_dim = config.action_dim
+        self.compute_dtype = config.compute_dtype
+
+        self.rank = dist.get_rank() if dist.is_initialized() else 0
+
+    def validate_inputs(self, inputs):
+        detected_error = False
+        error_msg = ERROR_MSG
+        if "action" in inputs:
+            action = inputs["action"]
+            type_ok = isinstance(action, torch.Tensor)
+            shape_ok = (
+                len(action.shape) == 3
+                and action.shape[1] % self.action_horizon == 0
+                and action.shape[2] == self.action_dim
+            )
+            if not type_ok:
+                error_msg += f"\n{action.dtype=}"
+                detected_error = True
+            if not shape_ok:
+                error_msg += f"\n{action.shape=}"
+                detected_error = True
+
+        if "video" in inputs:
+            video = inputs["video"]
+            type_ok = isinstance(video, np.ndarray)
+            dtype_ok = video.dtype == np.uint8
+            shape_ok = len(video.shape) == 6 and video.shape[3] == N_COLOR_CHANNELS
+            if not type_ok:
+                error_msg += f"\n{type(video)=}"
+                detected_error = True
+            if not dtype_ok:
+                error_msg += f"\n{video.dtype=}"
+                detected_error = True
+            if not shape_ok:
+                error_msg += f"\n{video.shape=}"
+                detected_error = True
+
+        if detected_error:
+            raise ValueError(error_msg)
+
+    def validate_data(self, action_head_outputs, backbone_outputs, is_training):
+
+        fail_backbone = (
+            not isinstance(backbone_outputs, BatchFeature)
+            or BACKBONE_FEATURE_KEY not in backbone_outputs
+        )
+
+        if fail_backbone:
+            error_msg = ERROR_MSG
+            error_msg += f"\n{isinstance(backbone_outputs, BatchFeature)=}"
+            error_msg += f"\n{BACKBONE_FEATURE_KEY in backbone_outputs=}"
+            error_msg += f"\n{backbone_outputs[BACKBONE_FEATURE_KEY].shape=}"
+            raise ValueError(error_msg)
+
+        fail_action_head = (not isinstance(action_head_outputs, BatchFeature)) or not (
+            (
+                LOSS_KEY in action_head_outputs and is_training
+            )  # there might not be an action prediction during training
+            or (
+                ACTION_KEY in action_head_outputs
+                and action_head_outputs[ACTION_KEY].shape[1] == self.action_horizon
+                and action_head_outputs[ACTION_KEY].shape[2] == self.action_dim
+            )
+        )
+
+        if fail_action_head:
+            error_msg = ERROR_MSG
+            error_msg += f"\n{isinstance(action_head_outputs, BatchFeature)=}"
+            error_msg += f"\n{LOSS_KEY in action_head_outputs=}"
+            error_msg += f"\n{action_head_outputs[ACTION_KEY].shape=}"
+            error_msg += f"\n{self.action_horizon=}"
+            error_msg += f"\n{self.action_dim=}"
+            raise ValueError(error_msg)
+
+    def forward(
+        self,
+        inputs: dict,
+    ) -> BatchFeature:
+
+        backbone_inputs, action_inputs = self.prepare_input(inputs)
+        backbone_outputs = self.backbone(backbone_inputs)
+        action_head_outputs = self.action_head(backbone_outputs, action_inputs)
+
+        return action_head_outputs
+
+    def lazy_joint_video_action(
+        self,
+        inputs: dict,
+    ) -> BatchFeature:
+        backbone_inputs, action_inputs = self.prepare_input(inputs)
+        backbone_outputs = self.backbone(backbone_inputs)
+        action_head_outputs = self.action_head.lazy_joint_video_action(backbone_outputs, action_inputs)
+        self.validate_data(action_head_outputs, backbone_outputs, is_training=False)
+        return action_head_outputs
+
+    def prepare_input(self, inputs) -> Tuple[BatchFeature, BatchFeature]:
+        self.validate_inputs(inputs)
+        backbone_inputs = self.backbone.prepare_input(inputs)
+        action_inputs = self.action_head.prepare_input(inputs)
+
+        def to_device_with_maybe_dtype(x):
+            # Only cast to self.compute_dtype if the tensor is floating
+            if torch.is_floating_point(x):
+                return x.to(self.device, dtype=self.action_head.dtype)
+            else:
+                # Keep original dtype
+                return x.to(self.device)
+
+        backbone_inputs = tree.map_structure(to_device_with_maybe_dtype, backbone_inputs)
+        action_inputs = tree.map_structure(to_device_with_maybe_dtype, action_inputs)
+        return backbone_inputs, action_inputs
+
+
+    def post_initialize(self):
+        self.action_head.post_initialize()
+
+    def parallelize(self, device_mesh: DeviceMesh):
+        self.action_head.parallelize(device_mesh=device_mesh)

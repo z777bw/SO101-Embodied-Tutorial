@@ -1,0 +1,10 @@
+{
+  "repo": "yuanty/fastwam",
+  "revision": "8eaceeb24c3cc92ff2a9c9a9d266a4941b836705",
+  "files": [
+    "libero_uncond_2cam224.pt"
+  ],
+  "source": "https://github.com/yuantianyuan01/FastWAM",
+  "commit": "7faa71108368fbb3b6885649f112af607427a2d4",
+  "spot": "proprio_encoder.bias"
+}

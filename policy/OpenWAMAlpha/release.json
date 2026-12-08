@@ -1,0 +1,10 @@
+{
+  "source": "https://github.com/OpenWAM-Official/OpenWAM",
+  "commit": "66b047b9e2ef03c0fe5e9b30fe63c04c31b5a574",
+  "repo": "OpenWAM/OpenWAM-Alpha-Sim-LIBERO",
+  "revision": "110b07e4d5581c81520a77419cbb0e9371df231b",
+  "files": [
+    "checkpoint_step_10690.safetensors"
+  ],
+  "spot": "action_backbone.action_decoder.bias"
+}

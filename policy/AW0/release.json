@@ -1,0 +1,13 @@
+{
+  "source": "https://github.com/ZhuoyangLiu2005/agentic-wam",
+  "commit": "275818e5787d59012eba4c43504342f1201ad25b",
+  "repo": "miniFranka/agentic-wam-pretrain-yamego3k-soup-e1",
+  "revision": "8ed8443b35521455286c4524280da107f601b269",
+  "files": [
+    "agenticwam_pretrain.pt"
+  ],
+  "groups": {
+    "model": ""
+  },
+  "spot": "code_vision.vit.merger.linear_fc1.bias"
+}

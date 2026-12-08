@@ -1,0 +1,13 @@
+{
+  "source": "https://github.com/thu-ml/Motus",
+  "commit": "88f6fe30c62af033874b0a2e48ad1cbdaf12cfdf",
+  "repo": "motus-robotics/Motus_robotwin2",
+  "revision": "ab74bc214f7fc5952c85198e062c5f8bf1dc47a7",
+  "files": [
+    "mp_rank_00_model_states.pt"
+  ],
+  "groups": {
+    "module": ""
+  },
+  "spot": "action_expert.blocks.0.ffn.0.bias"
+}

@@ -1,0 +1,16 @@
+{
+  "source": "https://github.com/InternRobotics/InternW0-Delta",
+  "commit": "90801baa3bdc7829c1e4989edfe3d0fb2410ea6a",
+  "repo": "InternRobotics/InternW0-Delta-RoboDojo",
+  "revision": "4e705865a063ecc47a614c8810a3b2c65f16accb",
+  "files": [
+    "robodojo.pt"
+  ],
+  "groups": {
+    "mot": "mot",
+    "proprio_encoder": "proprio_encoder",
+    "action_proprio_encoder": "action_proprio_encoder",
+    "understanding": "understanding"
+  },
+  "spot": "action_proprio_encoder.bias"
+}

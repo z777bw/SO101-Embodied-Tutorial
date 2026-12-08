@@ -1,0 +1,10 @@
+{
+  "repo": "yjguo/Ctrl-World",
+  "revision": "8cf814693f411962dc866a2ddb5b785afd17a93a",
+  "files": [
+    "checkpoint-10000.pt"
+  ],
+  "source": "https://github.com/distanceLu/Ctrl-World",
+  "commit": "195e98a5fb288b0fe4818a523f434c2cf1e4a269",
+  "spot": "action_encoder.action_encode.4.bias"
+}

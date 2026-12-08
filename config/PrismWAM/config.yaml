@@ -1,0 +1,171 @@
+model:
+  _target_: prismwam.models.wan22.rgb_depth_action_depth_parent.create_prismwam_rgb_depth_action
+  model_id: Wan-AI/Wan2.2-TI2V-5B
+  tokenizer_model_id: Wan-AI/Wan2.1-T2V-1.3B
+  tokenizer_max_len: 128
+  load_text_encoder: false
+  redirect_common_files: true
+  architecture_name: PrismWAM
+  rgb_input_size:
+  - 224
+  - 448
+  rgb_target_mode: f4
+  rgb_depth_attention_mode: rgb_to_depth_to_action
+  rgb_fast: true
+  rgb_history_num_frames: 5
+  rgb_history_frame_stride: 4
+  share_rgb_depth_blocks: true
+  video_use_text_embedding: true
+  proprio_dim: 8
+  mot_checkpoint_mixed_attn: true
+  skip_depth_dit_load_from_pretrain: true
+  skip_rgb_dit_load_from_pretrain: true
+  skip_action_dit_load_from_pretrain: true
+  checkpoint_init_only: true
+  depth_vae_require_latent_stats: true
+  depth_dit_checkpoint_path: null
+  depth_vae_checkpoint_path: depth_vae.pt
+  rgb_vae_checkpoint_path: rgb_vae.safetensors
+  action_dit_pretrained_path: null
+  depth_dit_config:
+    patch_size:
+    - 1
+    - 2
+    - 2
+    in_dim: 48
+    hidden_dim: 3072
+    ffn_dim: 14336
+    freq_dim: 256
+    text_dim: 4096
+    out_dim: 48
+    num_heads: 24
+    attn_head_dim: 128
+    num_layers: 30
+    eps: 1.0e-06
+    seperated_timestep: true
+    require_vae_embedding: false
+    fuse_vae_embedding_in_latents: true
+    use_gradient_checkpointing: true
+    video_attention_mask_mode: first_frame_causal
+  rgb_dit_config:
+    patch_size:
+    - 1
+    - 2
+    - 2
+    in_dim: 48
+    hidden_dim: 3072
+    ffn_dim: 14336
+    freq_dim: 256
+    text_dim: 4096
+    out_dim: 48
+    num_heads: 24
+    attn_head_dim: 128
+    num_layers: 30
+    eps: 1.0e-06
+    seperated_timestep: true
+    require_vae_embedding: false
+    fuse_vae_embedding_in_latents: true
+    use_gradient_checkpointing: true
+    video_attention_mask_mode: first_frame_causal
+  action_dit_config:
+    action_dim: 7
+    hidden_dim: 1024
+    ffn_dim: 4096
+    num_heads: 24
+    attn_head_dim: 128
+    num_layers: 30
+    text_dim: 4096
+    freq_dim: 256
+    eps: 1.0e-06
+    use_gradient_checkpointing: true
+  rgb_scheduler:
+    train_shift: 5.0
+    infer_shift: 5.0
+    num_train_timesteps: 1000
+  depth_scheduler:
+    train_shift: 5.0
+    infer_shift: 5.0
+    num_train_timesteps: 1000
+  action_scheduler:
+    train_shift: 5.0
+    infer_shift: 5.0
+    num_train_timesteps: 1000
+  loss:
+    lambda_rgb: 1.0
+    lambda_depth: 1.0
+    lambda_action: 1.0
+  depth_parent_expected_step: 15000
+  action_init_source: wan
+  lr_schedule_steps: 15000
+data:
+  train:
+    video_size:
+    - 224
+    - 448
+    num_video_frames: 5
+    frame_stride: 4
+    rgb_history_num_frames: 5
+    rgb_history_frame_stride: 4
+    cameras:
+    - agentview
+    - eye_in_hand
+    action_horizon: 16
+    context_len: 128
+    text_encoder_id: wan22ti2v5b
+    rgb_target_mode: f4
+    depth_max_meters: 1.5
+    processor:
+      _target_: prismwam.datasets.lerobot.processors.prismwam_processor.PrismWAMProcessor
+      shape_meta:
+        images:
+        - key: agentview_depth
+          raw_shape:
+          - 1
+          - 128
+          - 128
+          shape:
+          - 1
+          - 224
+          - 224
+        - key: eye_in_hand_depth
+          raw_shape:
+          - 1
+          - 128
+          - 128
+          shape:
+          - 1
+          - 224
+          - 224
+        action:
+        - key: default
+          raw_shape: 7
+          shape: 7
+        state:
+        - key: default
+          raw_shape: 8
+          shape: 8
+      num_obs_steps: 17
+      num_output_cameras: 2
+      action_output_dim: 7
+      proprio_output_dim: 8
+      delta_action_dim_mask:
+        default:
+        - true
+        - true
+        - true
+        - true
+        - true
+        - true
+        - false
+      action_state_merger:
+        _target_: prismwam.datasets.lerobot.transforms.action_state_merger.ConcatLeftAlign
+deployment:
+  action_horizon: 16
+  replan_steps: 16
+  num_inference_steps: 10
+  inference_shifts:
+    depth: 5.0
+    action: 5.0
+  benchmark: libero
+  portable_bundle: true
+  norm_stats_path: norm_stats.json

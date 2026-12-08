@@ -1,0 +1,10 @@
+{
+  "repo": "lerobot/pi05_base",
+  "revision": "22c30e5b34f9e7ab738b1b34fc2fc5ecfe2d28f0",
+  "files": [
+    "model.safetensors"
+  ],
+  "source": "https://github.com/huggingface/lerobot",
+  "commit": "21179504f6dfd2a9feb582aa28a14aa6f8552f76",
+  "spot": "action_out_proj.bias"
+}

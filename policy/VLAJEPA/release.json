@@ -1,0 +1,11 @@
+{
+  "source": "https://github.com/ginwind/VLA-JEPA",
+  "commit": "ec907778b4af46a45742baf5ebfb2e055560346e",
+  "repo": "lerobot/VLA-JEPA-Pretrain",
+  "revision": "e946c3e5b538d760f4b4ff239d1b1c12090c041d",
+  "files": [
+    "model.safetensors"
+  ],
+  "implementation": "https://github.com/huggingface/lerobot/tree/7e60cd26f7f8a38bb8df8fc5e2966a93f1364f47/src/lerobot/policies/vla_jepa",
+  "spot": "model.action_model.action_decoder.layer1.bias"
+}

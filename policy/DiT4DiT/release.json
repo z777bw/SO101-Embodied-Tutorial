@@ -1,0 +1,10 @@
+{
+  "repo": "mondo-robotics/dit4dit-model",
+  "revision": "46237aebd3df427fcfb6a8ddc5ba5a3ab7b04a44",
+  "files": [
+    "dit4dit_libero/final_model/pytorch_model.pt"
+  ],
+  "source": "https://github.com/Mondo-Robotics/DiT4DiT",
+  "commit": "66a6f3a12e2c8740157c1e478795952c040d31dd",
+  "spot": "action_model.action_decoder.layer2.bias"
+}

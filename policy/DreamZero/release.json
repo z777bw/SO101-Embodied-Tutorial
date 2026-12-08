@@ -1,0 +1,19 @@
+{
+  "repo": "GEAR-Dreams/DreamZero-DROID",
+  "revision": "96ad344138c66e82536422432ad742f015784942",
+  "files": [
+    "model-00001-of-00010.safetensors",
+    "model-00002-of-00010.safetensors",
+    "model-00003-of-00010.safetensors",
+    "model-00004-of-00010.safetensors",
+    "model-00005-of-00010.safetensors",
+    "model-00006-of-00010.safetensors",
+    "model-00007-of-00010.safetensors",
+    "model-00008-of-00010.safetensors",
+    "model-00009-of-00010.safetensors",
+    "model-00010-of-00010.safetensors"
+  ],
+  "source": "https://github.com/dreamzero0/dreamzero",
+  "commit": "ab790c198fbce33503358efbbd4187ce9a89adf3",
+  "spot": "action_head.model.action_decoder.layer2.b"
+}
